@@ -2,43 +2,27 @@
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import '../styles/global.css';
+import Head from '../components/Head.astro';
 
 interface Props {
   title?: string;
   description?: string;
+  noindex?: boolean;
+  leadWidget?: boolean;
 }
 
 const {
   title = 'Kieran Calavan',
   description = 'Web developer based in Saint Paul, MN.',
+  noindex = false,
+  leadWidget = true,
 } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
-
-    <meta property="og:site_name" content="Kieran Calavan" />
-    <meta property="og:title" content={title} />
-    <meta property="og:type" content="website" />
-    <meta property="og:description" content={description} />
-    <meta property="og:image" content="https://kierancalavan.com/kieran-color.jpeg" />
-    <meta property="og:image:type" content="image/jpeg" />
-    <meta property="twitter:card" content="summary_large_image" />
-
-    <title>{title}</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/png" href="/favicon-512x512.png" />
-
-    <!-- GoatCounter analytics -->
-    <script
-      data-goatcounter="https://kierancalavan.goatcounter.com/count"
-      async
-      src="//gc.zgo.at/count.js"
-    ></script>
+    <Head title={title} description={description} noindex={noindex} />
   </head>
   <body>
     <slot />
@@ -75,7 +59,7 @@ const {
 
         // swell the spotlight while over anything clickable
         addEventListener('pointerover', (e) => {
-          body.classList.toggle('spot-hot', !!(e.target as Element).closest('a, label, button'));
+          body.classList.toggle('spot-hot', e.target instanceof Element && !!e.target.closest('a, label, button'));
         });
 
         const hide = () => body.classList.remove('spot-on');
@@ -83,6 +67,8 @@ const {
         addEventListener('blur', hide);
       }
     </script>
-    <script is:inline src="https://lead-widget.kieran-calavan.workers.dev/w/v1.js" data-site="kieran" async></script>
+    {leadWidget && (
+      <script is:inline src="https://lead-widget.kieran-calavan.workers.dev/w/v1.js" data-site="kieran" async></script>
+    )}
   </body>
 </html>

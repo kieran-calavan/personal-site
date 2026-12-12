@@ -1,72 +1,67 @@
 # kierancalavan.com
 
-Personal site for Kieran Calavan — a single-page developer portfolio. Static, fast, and dependency-light.
+Personal site for Kieran Calavan, plus the product page for TennisBar. Fully static, fast, and dependency-light.
 
 Live at **[kierancalavan.com](https://kierancalavan.com)**.
 
 ## Stack
 
-- **[Astro](https://astro.build)** — static site generator. Output is fully static HTML/CSS with a sliver of vanilla JS; no client framework, no hydration.
-- **[Tailwind CSS](https://tailwindcss.com)** (v3) via `@astrojs/tailwind`, configured in [tailwind.config.mjs](tailwind.config.mjs). Base styles are applied manually (not by the integration) — see [astro.config.mjs](astro.config.mjs).
-- **[Fontsource](https://fontsource.org)** — self-hosted variable fonts: Geist (sans) and Geist Mono. No external font CDN.
-- **[GoatCounter](https://www.goatcounter.com)** — privacy-friendly, cookieless analytics. Loaded as an async script in the layout `<head>`.
+- **[Astro](https://astro.build)** — static site generator outputting plain HTML/CSS with minimal vanilla JS and no client framework.
+- **[Tailwind CSS](https://tailwindcss.com)** (v4) via `@tailwindcss/vite`, configured in [src/styles/global.css](src/styles/global.css) (`@theme`).
+- **[Fontsource](https://fontsource.org)** — self-hosted fonts with no external font CDN:
+  - Geist & Geist Mono (variable) on the main site and 404.
+  - Barlow & Barlow Condensed on `/tennis-bar/`.
+- **[GoatCounter](https://www.goatcounter.com)** — privacy-friendly, cookieless analytics loaded via [src/components/Head.astro](src/components/Head.astro).
 
 Exact versions live in [package.json](package.json).
 
 ## Architecture
 
-One page, rendered at build time. There is no router, no API, no server.
+Three static routes rendered at build time:
 
 ```
 src/
-├─ pages/
-│  └─ index.astro       # the entire page: content, layout grid, and scoped styles
+├─ components/
+│  └─ Head.astro        # shared <head>: meta, canonical URL, OG/Twitter cards, favicons, GoatCounter
+├─ data/
+│  └─ site.ts           # shared contact links and external-link helpers
 ├─ layouts/
-│  └─ BaseLayout.astro  # <html> shell: meta/OG tags, favicons, fonts, analytics, <slot/>
+│  └─ BaseLayout.astro  # shell for home & 404: Geist fonts, global.css, cursor spotlight, optional lead widget
+├─ pages/
+│  ├─ index.astro       # home page: masthead + 3-column ledger (profile, projects + contact, details)
+│  ├─ tennis-bar.astro  # TennisBar Mac app landing page at /tennis-bar/ (court-blue palette, Barlow)
+│  └─ 404.astro         # custom 404 page (noindex)
 ├─ styles/
-│  └─ global.css        # Tailwind directives + design tokens, animations, link/caret effects
+│  └─ global.css        # Tailwind v4 + @theme tokens, cursor spotlight, caret & underline effects
 └─ env.d.ts
 ```
 
-### How a build resolves
+### Design & interaction notes
 
-1. `index.astro` imports `BaseLayout` and defines its content as plain data arrays (`links`, `details`, `builds`) in the frontmatter.
-2. It renders a masthead + a CSS-grid "ledger" (profile / details / contact) and maps over those arrays for the markup.
-3. `BaseLayout` wraps it in the document shell — imports the fonts and [global.css](src/styles/global.css), injects SEO/Open Graph meta, favicons, and the GoatCounter snippet, then drops the page into `<slot/>`.
-4. Tailwind scans `src/**` (per [tailwind.config.mjs](tailwind.config.mjs)) and emits only the utilities used.
-5. Astro outputs static files to `dist/`.
-
-### Design notes
-
-The look is a "terminal / ledger" aesthetic — monospace accents, a blinking caret, a yellow accent token (`--accent`), and a faint SVG particle background. Most interaction is **CSS-only**:
-
-- Project tooltips expand on hover (desktop) or via a hidden checkbox toggle (mobile) using `:has()` and `grid-template-rows` transitions.
-- Entrance animations use staggered `animation-delay` on a `.rise` keyframe.
-- All motion is gated behind `prefers-reduced-motion: reduce`.
-
-The only JavaScript on the page is the GoatCounter beacon. (The staggered-reveal `<script>` in `Profile.astro` is part of an unused component — see below.)
+- **Home & 404:** Terminal/ledger aesthetic with monospace accents, a blinking caret, yellow accent (`--color-accent`), subtle SVG texture, and a pointer-eased cursor spotlight (skipped on touch devices and `prefers-reduced-motion`). On desktop, hovering or focusing a project prints its description in a reserved line under the list (no layout shift); on mobile, a disclosure button expands it under the project.
+- **TennisBar (`/tennis-bar/`):** Standalone product page with a court-blue palette, an animated hero scoreboard rally (snapping to the break-point frame under `prefers-reduced-motion`), and touch-device detection that swaps "Download for Mac" for a "Send to your Mac" share/copy button. Downloads route through the Cloudflare Worker relay to count downloads.
 
 ## Project structure
 
 ```
 .
-├─ public/                # served as-is at the site root
-│  ├─ CNAME               # custom domain (kierancalavan.com) for GitHub Pages
+├─ public/
+│  ├─ CNAME                     # custom domain (kierancalavan.com) for GitHub Pages
 │  ├─ favicon.svg, favicon-512x512.png
-│  ├─ kieran-color.jpeg   # OG image + profile photo
-│  ├─ bg-pattern.svg      # background texture
-│  └─ ...
-├─ src/                    # see Architecture above
-├─ .github/workflows/
-│  └─ deploy.yml          # build + deploy to GitHub Pages
+│  ├─ og.png                    # 1200×630 social preview card for the main site
+│  ├─ bg-pattern.svg, bg-pattern-lit.svg
+│  └─ tennis-bar/
+│     ├─ downloads/TennisBar.zip
+│     └─ images/                # app screenshots + 1200×630 TennisBar OG image
+├─ src/                         # see Architecture above
+├─ .github/workflows/deploy.yml # build + deploy to GitHub Pages
 ├─ astro.config.mjs
-├─ tailwind.config.mjs
 └─ package.json
 ```
 
 ## Local development
 
-Requires a recent Node (Node 20+ is safe; check `engines` in your installed Astro version).
+Requires Node 22+ (see [.github/workflows/deploy.yml](.github/workflows/deploy.yml)).
 
 ```bash
 npm install
@@ -77,16 +72,6 @@ npm run preview   # serve the production build locally
 
 ## Deployment
 
-Pushes to `main` trigger [.github/workflows/deploy.yml](.github/workflows/deploy.yml), which builds the site and publishes `dist/` to **GitHub Pages**. The custom domain is set by [public/CNAME](public/CNAME). The workflow also runs on a nightly `cron` and can be triggered manually via `workflow_dispatch`.
+Pushes to `main` (or manual `workflow_dispatch`) trigger [.github/workflows/deploy.yml](.github/workflows/deploy.yml), which builds the site and publishes `dist/` to **GitHub Pages**. The custom domain is configured via [public/CNAME](public/CNAME).
 
-> Note: `.github/` is listed in [.gitignore](.gitignore). The workflow already lives in the remote repo, so deploys run — but local changes to it won't be tracked or pushed unless force-added (`git add -f`).
-
-## Unused / legacy code
-
-Three components are **not imported anywhere** — they're remnants of an earlier design iteration and don't ship in the build:
-
-- `src/components/Profile.astro`
-- `src/components/SocialLinks.astro`
-- `src/components/GithubChart.astro` — fetched GitHub contribution data at build time via a `GH_TOKEN` secret. The nightly `cron` in the deploy workflow and the `GH_TOKEN` build env exist to feed this component and are currently dormant.
-
-Safe to delete if the GitHub contribution graph isn't coming back.
+> Note: `.github/` is listed in [.gitignore](.gitignore). The workflow already lives in the remote repo, so deploys run — local edits to it need `git add -f .github/workflows/deploy.yml` to be committed.

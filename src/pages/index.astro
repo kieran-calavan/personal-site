@@ -1,11 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { contactLinks, linkAttrs, arrow } from '../data/site';
 
-const links = [
-  ['email', 'mailto:kieran.calavan@gmail.com'],
-  ['github', 'https://github.com/kieran-calavan/'],
-  ['linkedin', 'https://linkedin.com/in/kieran-calavan/'],
-];
 const details = [
   ['role', 'web developer'],
   ['based', 'saint paul, mn'],
@@ -16,134 +12,235 @@ const builds = [
   ['cycle tracker', 'https://cycle-tracker-app-five.vercel.app/', 'Period & cycle tracking app with predictions and logging.'],
   ['tennis bar', '/tennis-bar/', 'Live ATP & WTA scores in your Mac menubar, with point-by-point alerts.'],
 ];
+
 ---
 
 <BaseLayout>
-  <main class="min-h-dvh w-full max-w-[1200px] mx-auto px-6 md:px-10 flex flex-col justify-center py-10 lg:py-20">
+  <!-- extra bottom padding on mobile keeps the fixed lead-widget pill off the contact links -->
+  <main class="min-h-dvh w-full max-w-[1200px] mx-auto px-6 md:px-10 flex flex-col justify-center pt-10 pb-28 md:pb-10 lg:py-20">
     <!-- masthead -->
-    <header class="rise flex items-end justify-between gap-6 border-b border-zinc-700 pb-6" style="animation-delay:0.05s">
+    <header class="rise flex items-end justify-between gap-6 border-b border-zinc-700 pb-6" style="animation-delay:0s">
       <h1 class="text-[clamp(2.5rem,10vw,8rem)] font-black tracking-tighter leading-[0.85]">
         Kieran<br />Calavan
       </h1>
-      <span class="mono text-xs text-zinc-500 pb-3 shrink-0 hidden md:block">
+      <span class="mono text-xs text-zinc-400 pb-3 shrink-0 hidden md:block">
         <span class="accent">~</span> kieran-calavan
       </span>
     </header>
 
-    <!-- ledger -->
+    <!-- ledger: DOM order matches visual order on mobile and desktop (no CSS order swaps) -->
     <div class="grid grid-cols-1 md:grid-cols-12">
       <!-- profile -->
       <section class="md:col-span-5 py-6 md:p-8">
-        <div class="rise" style="animation-delay:0.18s">
+        <div class="rise" style="animation-delay:0.04s">
           <h2 class="mono text-[11px] tracking-[0.25em] uppercase accent mb-4">profile</h2>
           <p class="mono text-sm text-zinc-300 leading-relaxed">
-            <span class="accent">$</span> Web developer with 4+ years shipping production sites for agencies and clients. Always tinkering on personal builds.<span class="term-caret"></span>
+            <span class="accent inline-block text-[1.5em] leading-none align-[-0.06em] mr-0.5" aria-hidden="true">›</span> Web developer with 4+ years shipping production sites for agencies and clients. Always tinkering on personal builds.<span class="term-caret"></span>
           </p>
         </div>
       </section>
 
-      <!-- details -->
-      <section class="border-t md:border-t-0 md:border-l border-zinc-800 md:col-span-3 py-6 md:p-8">
-        <div class="rise flex flex-col gap-5" style="animation-delay:0.26s">
-          <h2 class="mono text-[11px] tracking-[0.25em] uppercase text-zinc-500">details</h2>
-          {details.map(([k, v]) => (
-            <div class="mono">
-              <p class="text-[11px] uppercase text-zinc-600">{k}</p>
-              <p class="text-sm text-zinc-200 mt-0.5">{v}</p>
-            </div>
-          ))}
-          <div class="mono">
-            <p class="text-[11px] uppercase text-zinc-600">now</p>
-            <a href="https://thatsnice.com" target="_blank" rel="noopener noreferrer"
-               class="link-underline inline-block w-fit text-sm text-zinc-200 mt-0.5 hover:text-(--accent) transition-colors">that's nice ↗</a>
-          </div>
-        </div>
-      </section>
-
-      <!-- contact -->
-      <nav class="border-t md:border-t-0 md:border-l border-zinc-800 md:col-span-4 py-6 md:p-8" aria-label="Contact links">
-        <div class="rise flex flex-col gap-3.5" style="animation-delay:0.34s">
-        <div class="mono flex flex-col gap-3.5">
-          <p class="text-[11px] tracking-[0.25em] uppercase text-zinc-500 mb-1">personal projects</p>
+      <!-- projects + contact: rows are 44px tall on touch, 34px on desktop -->
+      <nav class="border-t md:border-t-0 md:border-l border-zinc-800 md:col-span-4 py-6 md:p-8" aria-label="Projects and contact">
+        <div class="rise mono flex flex-col" style="animation-delay:0.08s">
+          <h2 class="text-[11px] tracking-[0.25em] uppercase text-zinc-400 mb-1.5 md:mb-[11px]">personal projects</h2>
           {builds.map(([label, href, desc], i) => {
             const words = desc.trim().split(' ');
             const last = words.pop();
             const head = words.join(' ');
             return (
-            <div class="tip group w-fit">
-              <div class="flex items-center gap-2">
-                <a href={href} target="_blank" rel="noopener noreferrer"
-                   class="link-underline inline-block w-fit text-sm text-zinc-200 group-hover:text-(--accent) transition-colors">{label} ↗</a>
-                <input id={`tip-${i}`} type="checkbox" class="tip-toggle sr-only md:hidden" />
-                <label for={`tip-${i}`} aria-label={`Show description for ${label}`}
-                       class="tip-btn md:hidden inline-flex items-center justify-center p-1.5 -m-1.5 translate-y-px text-zinc-600 cursor-pointer select-none">
-                  <svg class="tip-btn-icon" width="11" height="11" viewBox="0 0 24 24" fill="none"
+            <div class="tip group w-fit max-w-full" data-desc={desc}>
+              <div class="flex items-center gap-2 py-3 md:py-[7px]">
+                <a href={href} {...linkAttrs(href)} aria-describedby={`tip-desc-${i}`}
+                   class="link-underline hit inline-block w-fit text-sm text-zinc-200 group-hover:text-accent transition-[color,scale] duration-(--dur-fast) ease-out active:scale-97">{label} {arrow(href)}</a>
+                <button type="button" aria-expanded="false" aria-controls={`tip-panel-${i}`}
+                        aria-label={`Toggle description for ${label}`}
+                        class="tip-btn md:hidden inline-flex items-center justify-start size-11 -my-4 -ml-1.5 pl-1.5 text-muted cursor-pointer select-none">
+                  <svg class="tip-btn-icon translate-y-px" width="11" height="11" viewBox="0 0 24 24" fill="none"
                        stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M6 9l6 6 6-6" />
                   </svg>
-                </label>
+                </button>
               </div>
-              <div class="tip-wrap">
+              <div id={`tip-panel-${i}`} class="tip-wrap">
                 <div class="tip-inner">
-                  <a href={href} target="_blank" rel="noopener noreferrer"
-                     class="tip-card relative block overflow-hidden border-l-2 border-l-(--accent) bg-zinc-900/95 w-72 text-[11px] normal-case tracking-normal leading-snug text-zinc-300 hover:bg-zinc-800/95 hover:text-zinc-100 transition-colors">
-                    <span class="tip-scan"></span>
-                    <span class="accent mr-1">›</span>{head} <span class="whitespace-nowrap">{last}<span class="tip-caret"></span></span>
+                  <!-- same href as the label link above: mouse shortcut only, kept out of the tab order -->
+                  <a href={href} {...linkAttrs(href)} tabindex="-1" aria-hidden="true"
+                     class="tip-card relative block overflow-hidden border-l-2 border-l-accent bg-zinc-900/95 w-72 max-w-full text-[11px] normal-case tracking-normal leading-snug text-zinc-300 hover:bg-zinc-800/95 hover:text-zinc-100 transition-colors">
+                    <span class="tip-scan" aria-hidden="true"></span>
+                    <span class="accent mr-1" aria-hidden="true">›</span><span id={`tip-desc-${i}`}>{head} <span class="whitespace-nowrap">{last}<span class="tip-caret" aria-hidden="true"></span></span></span>
                   </a>
                 </div>
               </div>
             </div>
             );
           })}
-        </div>
-        <h2 class="mono text-[11px] tracking-[0.25em] uppercase text-zinc-500 mb-1">contact</h2>
-        {links.map(([label, href]) => (
-          <a href={href} target="_blank" rel="noopener noreferrer"
-             class="group mono flex items-center justify-between text-sm text-zinc-300 hover:text-(--accent) transition-colors">
-            <span class="link-underline">[ {label} ]</span>
-            <span class="text-zinc-600 group-hover:text-(--accent) group-hover:translate-x-0.5 transition-all">↗</span>
-          </a>
-        ))}
+
+          <!-- desktop: one reserved line that prints the hovered/focused project's description, so the list never shifts.
+               visual only: each link already gets its description via aria-describedby -->
+          <p class="proj-desc hidden md:block mt-2 min-h-[2lh] text-[11px] leading-snug" aria-hidden="true">
+            <span class="accent mr-1">›</span><span class="proj-desc-text">hover a project for details</span><span class="desc-caret"></span>
+          </p>
+
+          <h2 class="text-[11px] tracking-[0.25em] uppercase text-zinc-400 mt-5 mb-1.5 md:mt-6 md:mb-[11px]">contact</h2>
+          {contactLinks.map(([label, href]) => (
+            <a href={href} {...linkAttrs(href)}
+               class="group flex w-fit items-center gap-2 py-3 md:py-[7px] text-sm text-zinc-300 hover:text-accent transition-[color,scale] duration-(--dur-fast) ease-out active:scale-97">
+              <span class="link-underline">[ {label} ]</span>
+              <span class="text-muted group-hover:text-accent group-hover:translate-x-0.5 transition-[color,translate] duration-(--dur-fast) ease-out" aria-hidden="true">{arrow(href)}</span>
+            </a>
+          ))}
         </div>
       </nav>
+
+      <!-- details -->
+      <section class="border-t md:border-t-0 md:border-l border-zinc-800 md:col-span-3 py-6 md:p-8">
+        <div class="rise flex flex-col gap-5" style="animation-delay:0.12s">
+          <h2 class="mono text-[11px] tracking-[0.25em] uppercase text-zinc-400">details</h2>
+          {details.map(([k, v]) => (
+            <div class="mono">
+              <p class="text-[11px] uppercase text-muted">{k}</p>
+              <p class="text-sm text-zinc-200 mt-0.5">{v}</p>
+            </div>
+          ))}
+          <div class="mono">
+            <p class="text-[11px] uppercase text-muted">currently at</p>
+            <a href="https://thatsnice.com" target="_blank" rel="noopener noreferrer"
+               class="link-underline hit inline-block w-fit text-sm text-zinc-200 mt-0.5 hover:text-accent transition-[color,scale] duration-(--dur-fast) ease-out active:scale-97">that's nice ↗</a>
+          </div>
+        </div>
+      </section>
     </div>
   </main>
+
+  <script>
+    // desktop project descriptions: write the hovered/focused project into the reserved line.
+    // 80ms hover intent so sweeping past doesn't flicker; moving between projects swaps at once;
+    // 150ms grace on leave so the gaps between links don't blank it. keyboard focus is instant.
+    const line = document.querySelector<HTMLElement>('.proj-desc');
+    const text = line?.querySelector<HTMLElement>('.proj-desc-text');
+    const desktop = matchMedia('(min-width: 768px)');
+
+    if (line && text) {
+      const idle = text.textContent ?? '';
+      let current: HTMLElement | null = null;
+      let showTimer = 0;
+      let hideTimer = 0;
+
+      const play = (cls: 'enter' | 'swap') => {
+        line.classList.remove('enter', 'swap');
+        void line.offsetWidth; // restart the animation
+        line.classList.add(cls);
+      };
+      const show = (tip: HTMLElement) => {
+        const wasActive = current !== null;
+        current = tip;
+        text.textContent = tip.dataset.desc ?? '';
+        line.classList.add('is-active');
+        play(wasActive ? 'swap' : 'enter');
+      };
+      const reset = () => {
+        current = null;
+        text.textContent = idle;
+        line.classList.remove('is-active');
+        play('swap');
+      };
+      const enter = (tip: HTMLElement, instant: boolean) => {
+        if (!desktop.matches) return;
+        clearTimeout(hideTimer);
+        clearTimeout(showTimer);
+        if (tip === current) return;
+        if (current || instant) show(tip);
+        else showTimer = window.setTimeout(() => show(tip), 80);
+      };
+      const leave = () => {
+        clearTimeout(showTimer);
+        if (current) hideTimer = window.setTimeout(reset, 150);
+      };
+
+      document.querySelectorAll<HTMLElement>('.tip').forEach((tip) => {
+        tip.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') enter(tip, false); });
+        tip.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') leave(); });
+        tip.addEventListener('focusin', () => enter(tip, true));
+        tip.addEventListener('focusout', leave);
+      });
+    }
+
+    // mobile: chevron buttons expand the description card under each project
+    document.querySelectorAll<HTMLButtonElement>('.tip-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.getAttribute('aria-expanded') !== 'true';
+        btn.setAttribute('aria-expanded', String(next));
+      });
+    });
+  </script>
 </BaseLayout>
 
 <style>
-  /* mobile: collapsed; the [›] toggle reveals it. tapping the label follows the link */
+  /* hit-area extender: grows the tap target to the full row height without moving the text.
+     ::after is taken by the underline, so this uses ::before */
+  .hit { position: relative; }
+  .hit::before {
+    content: '';
+    position: absolute;
+    inset: -12px -4px;
+  }
+  @media (min-width: 768px) {
+    .hit::before { inset: -7px -4px; }
+  }
+
+  /* mobile: collapsed; the chevron button toggles aria-expanded. tapping the label follows the link */
   .tip-wrap {
     display: grid;
     grid-template-rows: 0fr;
     overflow: hidden;
     opacity: 0;
-    transition: grid-template-rows 0.28s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.18s ease;
+    transition: grid-template-rows var(--dur-slow) var(--ease-in-out), opacity var(--dur-base) var(--ease-out);
   }
-  .tip:has(.tip-toggle:checked) .tip-wrap {
+  .tip:has(.tip-btn[aria-expanded='true']) .tip-wrap {
     grid-template-rows: 1fr;
     opacity: 1;
   }
   /* rotate the chevron + highlight the button when open */
   .tip-btn-icon {
-    transition: transform 0.2s ease;
+    transition: rotate var(--dur-base) var(--ease-out);
   }
-  .tip:has(.tip-toggle:checked) .tip-btn-icon {
-    transform: rotate(180deg);
+  .tip-btn[aria-expanded='true'] .tip-btn-icon {
+    rotate: 180deg;
   }
-  .tip:has(.tip-toggle:checked) .tip-btn {
-    color: var(--accent);
-  }
-  .tip-toggle:focus-visible + .tip-btn {
-    color: var(--accent);
+  .tip-btn[aria-expanded='true'] {
+    color: var(--color-accent);
   }
 
-  /* desktop: no toggle — slide open on hover instead */
+  /* desktop: cards stay closed; the description line below the list does the job */
   @media (min-width: 768px) {
-    .tip:hover .tip-wrap,
-    .tip:focus-within .tip-wrap {
-      grid-template-rows: 1fr;
-      opacity: 1;
-    }
+    .tip-wrap { display: none; }
+  }
+
+  /* desktop description line: dim placeholder when idle, bright text + caret when a project is active */
+  .proj-desc { color: var(--color-muted); }
+  .proj-desc.is-active { color: var(--color-zinc-300); }
+  /* animate the whole line: the text stays inline so it wraps beside the chevron and fits the reserved 2 lines */
+  .proj-desc.enter { animation: desc-enter var(--dur-base) var(--ease-out); }
+  .proj-desc.swap { animation: desc-swap var(--dur-fast) var(--ease-out); }
+  @keyframes desc-enter {
+    from { opacity: 0; translate: 0 4px; }
+  }
+  @keyframes desc-swap {
+    from { opacity: 0; }
+  }
+  .desc-caret {
+    display: none;
+    width: 0.5em;
+    height: 1em;
+    margin-left: 2px;
+    vertical-align: text-bottom;
+    background: var(--color-accent);
+  }
+  .proj-desc.is-active .desc-caret {
+    display: inline-block;
+    opacity: 0;
+    animation: tip-blink 1s steps(1) var(--dur-base) infinite;
   }
   /* the grid row collapses this wrapper fully, card margin + padding included, so a closed tip takes no space */
   .tip-inner {
@@ -170,14 +267,13 @@ const builds = [
     top: 0;
     bottom: 0;
     width: 1.5px;
-    background: var(--accent);
-    box-shadow: 0 0 8px var(--accent);
+    background: var(--color-accent);
+    box-shadow: 0 0 8px var(--color-accent);
     left: 0;
     opacity: 0;
   }
-  .tip:hover .tip-scan,
-  .tip:focus-within .tip-scan {
-    animation: tip-sweep 0.34s cubic-bezier(0.65, 0, 0.35, 1);
+  .tip:has(.tip-btn[aria-expanded='true']) .tip-scan {
+    animation: tip-sweep var(--dur-slow) var(--ease-in-out);
   }
   @keyframes tip-sweep {
     0%   { left: 0;    opacity: 1; }
@@ -192,13 +288,11 @@ const builds = [
     height: 1em;
     margin-left: 2px;
     vertical-align: text-bottom;
-    background: var(--accent);
+    background: var(--color-accent);
     opacity: 0;
   }
-  .tip:hover .tip-caret,
-  .tip:focus-within .tip-caret,
-  .tip:has(.tip-toggle:checked) .tip-caret {
-    animation: tip-blink 1s steps(1) 0.34s infinite;
+  .tip:has(.tip-btn[aria-expanded='true']) .tip-caret {
+    animation: tip-blink 1s steps(1) var(--dur-slow) infinite;
   }
   @keyframes tip-blink {
     0%, 50%  { opacity: 1; }
@@ -206,7 +300,8 @@ const builds = [
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .tip-wrap { transition: opacity 0.15s ease; }
-    .tip-scan, .tip-caret { animation: none; }
+    .tip-wrap { transition: opacity var(--dur-fast) var(--ease-out); }
+    .tip-scan, .tip-caret, .proj-desc, .desc-caret { animation: none; }
+    .proj-desc.is-active .desc-caret { opacity: 1; }
   }
 </style>

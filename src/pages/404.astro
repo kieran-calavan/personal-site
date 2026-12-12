@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { contactLinks, linkAttrs, arrow } from '../data/site';
+---
+
+<BaseLayout title="Not found · Kieran Calavan" description="That page doesn't exist." noindex leadWidget={false}>
+  <main class="min-h-dvh w-full max-w-[1200px] mx-auto px-6 md:px-10 flex flex-col justify-center py-10 lg:py-20">
+    <header class="rise flex items-end justify-between gap-6 border-b border-zinc-700 pb-6">
+      <h1 class="text-[clamp(2.5rem,10vw,8rem)] font-black tracking-tighter leading-[0.85]">404</h1>
+      <span class="mono text-xs text-zinc-400 pb-3 shrink-0 hidden md:block">
+        <span class="accent">~</span> kieran-calavan
+      </span>
+    </header>
+
+    <div class="rise mono py-6 md:p-8 md:pl-0 flex flex-col" style="animation-delay:0.04s">
+      <p class="text-sm text-zinc-300 leading-relaxed mb-4">
+        <span class="accent inline-block text-[1.5em] leading-none align-[-0.06em] mr-0.5" aria-hidden="true">›</span> No page at this address. It may have moved, or the link has a typo.<span class="term-caret"></span>
+      </p>
+      <a href="/"
+         class="group flex w-fit items-center gap-2 py-3 md:py-[7px] text-sm text-zinc-200 hover:text-accent transition-[color,scale] duration-(--dur-fast) ease-out active:scale-97">
+        <span class="text-muted group-hover:text-accent group-hover:-translate-x-0.5 transition-[color,translate] duration-(--dur-fast) ease-out" aria-hidden="true">←</span>
+        <span class="link-underline">back to home</span>
+      </a>
+      <nav aria-label="Contact" class="mt-4 flex flex-wrap gap-x-6">
+        {contactLinks.map(([label, href]) => (
+          <a href={href} {...linkAttrs(href)}
+             class="group flex w-fit items-center gap-2 py-3 md:py-[7px] text-sm text-zinc-300 hover:text-accent transition-[color,scale] duration-(--dur-fast) ease-out active:scale-97">
+            <span class="link-underline">[ {label} ]</span>
+            <span class="text-muted group-hover:text-accent group-hover:translate-x-0.5 transition-[color,translate] duration-(--dur-fast) ease-out" aria-hidden="true">{arrow(href)}</span>
+          </a>
+        ))}
+      </nav>
+    </div>
+  </main>
+</BaseLayout>

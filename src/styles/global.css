@@ -5,28 +5,18 @@
   --font-mono: Geist Mono Variable, Geist Mono, monospace;
 
   --color-accent: #facc15;
-}
+  /* secondary text: labels, arrows, idle icons (AA contrast on the near-black background) */
+  --color-muted: #8e8e98;
 
-/*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
-@layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
-  }
+  /* motion: ease-out for reactions/entrances, ease-in-out for things moving on screen */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 :root {
-  --accent: #facc15;
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 300ms;
 }
 
 html {
@@ -37,17 +27,16 @@ html {
 body {
   background: #09090b;
   color: #fafafa;
-  font-family: 'Geist Variable', system-ui, sans-serif;
   min-height: 100dvh;
   overflow-x: hidden;
 }
 
 .mono {
-  font-family: 'Geist Mono Variable', monospace;
+  font-family: var(--font-mono);
 }
 
 .accent {
-  color: var(--accent);
+  color: var(--color-accent);
 }
 
 /* faint particle texture behind everything */
@@ -74,7 +63,7 @@ body > * { position: relative; z-index: 1; }
   initial-value: 0.06;
 }
 body {
-  transition: --spot-r 0.3s cubic-bezier(0.16, 1, 0.3, 1), --spot-a 0.3s ease;
+  transition: --spot-r var(--dur-slow) var(--ease-out), --spot-a var(--dur-slow) var(--ease-out);
 }
 body.spot-hot {
   --spot-r: 190px;
@@ -90,7 +79,7 @@ body::after {
   -webkit-mask-image: radial-gradient(circle var(--spot-r) at var(--mx, -999px) var(--my, -999px), #000, transparent);
   mask-image: radial-gradient(circle var(--spot-r) at var(--mx, -999px) var(--my, -999px), #000, transparent);
   opacity: 0;
-  transition: opacity 0.4s ease;
+  transition: opacity var(--dur-slow) var(--ease-out);
   pointer-events: none;
   z-index: 0;
 }
@@ -101,7 +90,7 @@ body > .spotlight {
   background: radial-gradient(circle calc(var(--spot-r) + 50px) at var(--mx, -999px) var(--my, -999px), rgb(250 204 21 / var(--spot-a)), transparent 70%);
   mix-blend-mode: screen;
   opacity: 0;
-  transition: opacity 0.4s ease;
+  transition: opacity var(--dur-slow) var(--ease-out);
   pointer-events: none;
   z-index: 50;
 }
@@ -112,13 +101,13 @@ body.spot-on > .spotlight {
 
 /* text selection */
 ::selection {
-  background: var(--accent);
+  background: var(--color-accent);
   color: #09090b;
 }
 
 /* keyboard focus rings */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--color-accent);
   outline-offset: 3px;
   border-radius: 1px;
 }
@@ -130,7 +119,7 @@ body.spot-on > .spotlight {
 
 .rise {
   opacity: 0;
-  animation: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: rise 360ms var(--ease-out) forwards;
 }
 
 /* blinking terminal caret */
@@ -144,13 +133,12 @@ body.spot-on > .spotlight {
   height: 1em;
   margin-left: 0.15em;
   vertical-align: text-bottom;
-  background: var(--accent);
+  background: var(--color-accent);
   animation: caret-blink 1.05s steps(1) infinite;
 }
 /* only one caret at a time: hide the profile caret while a tooltip is open */
-body:has(.tip:hover) .term-caret,
-body:has(.tip:focus-within) .term-caret,
-body:has(.tip-toggle:checked) .term-caret {
+body:has(.proj-desc.is-active) .term-caret,
+body:has(.tip-btn[aria-expanded='true']) .term-caret {
   animation: none;
   opacity: 0;
 }
@@ -166,14 +154,16 @@ body:has(.tip-toggle:checked) .term-caret {
   bottom: -2px;
   width: 100%;
   height: 1.5px;
-  background: var(--accent);
+  background: var(--color-accent);
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform 0.28s cubic-bezier(0.65, 0, 0.35, 1);
+  /* exit (un-hover) is faster than the draw-in */
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 .link-underline:hover::after,
 .group:hover .link-underline::after {
   transform: scaleX(1);
+  transition-duration: var(--dur-base);
 }
 
 @media (prefers-reduced-motion: reduce) {

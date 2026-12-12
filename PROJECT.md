@@ -29,4 +29,4 @@ Personal site. Counts TennisBar downloads through the tennis relay.
 
 ## Left off at
 
-2026-12-12: UX review fixes and follow-ups are pushed on the `ux-review-fixes` branch, not yet on main, so not deployed. That includes TennisBar as an Astro page with a social preview image, 44px tap targets, a 404 page and the desktop project description line. Next: merge to main to deploy, then confirm whether "currently at that's nice" is accurate and whether the site targets freelance leads or job hunting.
+2026-12-12: The UX review fixes and follow-ups are merged to main and deployed. That covers TennisBar as an Astro page with a social preview image, 44px tap targets, a 404 page and the desktop project description line. Next: confirm whether "currently at that's nice" is accurate, and whether the site targets freelance leads or job hunting.
